@@ -62,6 +62,7 @@ public final class Fact {
     private int decimals;
     private boolean nil;
     private Footnote footnote;
+    private String format;
 
     public Concept getConcept() {
         return concept;
@@ -77,6 +78,10 @@ public final class Fact {
 
     public Unit getUnit() {
         return unit;
+    }
+
+    public String getFormat() {
+        return format;
     }
 
     public String getValue() {
@@ -345,7 +350,6 @@ public final class Fact {
         }
         fact.concept.addFact(fact);
 
-        String format = null;
         boolean escape = !isInlineXBRL;
         int sign = 1;
         int scale = 0;
@@ -387,7 +391,7 @@ public final class Fact {
                     fact.nil = Boolean.parseBoolean(attribute.getValue());
                     break;
                 case TagNames.FORMAT_TAG:
-                    format = attribute.getValue();
+                    fact.format = attribute.getValue();
                     break;
                 case TagNames.NAME_TAG:
                     /* Name attribute represents the XBRL Concept and is only present for iXBRL elements but is handled separately */
@@ -436,7 +440,7 @@ public final class Fact {
         /* An ix:nonFraction element can sometimes contain another ix:nonFraction element - see iXBRL specification */
         if (valueFact == null) {
             String elementContent;
-            if (fact.getConcept().isText() || (elements.size() > 1 && format == null)) {
+            if (fact.getConcept().isText() || (elements.size() > 1 && fact.format == null)) {
                 elementContent = XmlUtils.asXML(elements);
             } else if (elements.size() > 1) {
                 elementContent = XmlUtils.asString(elements);
@@ -446,8 +450,8 @@ public final class Fact {
             if (escape) {
                 elementContent = StringEscapeUtils.unescapeHtml4(elementContent);
             }
-            if (format != null) {
-                fact.value = IxtTransform.transformWithFormat(format, elementContent);
+            if (fact.format != null) {
+                fact.value = IxtTransform.transformWithFormat(fact.format, elementContent);
             } else {
                 fact.value = Jsoup.clean(elementContent, JsonUtils.relaxed());    /* Use relaxed list to not skip tables */
             }
